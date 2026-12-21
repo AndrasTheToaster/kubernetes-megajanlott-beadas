@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: python-backend
+  namespace: {{ .Release.Namespace }}
+spec:
+  type: {{ .Values.python.service.type }}
+  selector:
+    app: python-backend
+  ports:
+    - name: http
+      protocol: TCP
+      port: {{ .Values.python.service.port }}
+      targetPort: {{ .Values.python.service.targetPort }}

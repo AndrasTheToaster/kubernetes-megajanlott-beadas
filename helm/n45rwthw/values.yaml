@@ -1,0 +1,55 @@
+python:
+  image:
+    repository: andrasthetoaster/python-homework
+    tag: "1.0"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  service:
+    type: ClusterIP
+    port: 5050
+    targetPort: 5000
+  resources:
+    requests:
+      cpu: "100m"
+      memory: "128Mi"
+    limits:
+      cpu: "500m"
+      memory: "256Mi"
+  hpa:
+    minReplicas: 2
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 50
+
+nginx:
+  image:
+    repository: nginx
+    tag: "stable-alpine"
+    pullPolicy: IfNotPresent
+  replicas: 1
+  pageTitle: "Kubernetes Two-Tier Web Application (Helm v1)"
+  service:
+    type: NodePort
+    port: 80
+    targetPort: 80
+    nodePort: 32456
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "250m"
+      memory: "128Mi"
+
+loadGenerator:
+  replicas: 1
+  resources:
+    requests:
+      cpu: "50m"
+      memory: "64Mi"
+    limits:
+      cpu: "200m"
+      memory: "128Mi"
+  config:
+    requestInterval: 1
+    computeDuration: 5
+    concurrentRequests: 3

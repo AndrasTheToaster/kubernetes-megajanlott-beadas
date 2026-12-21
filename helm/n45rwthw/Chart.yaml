@@ -1,0 +1,6 @@
+apiVersion: v2
+name: n45rwthw
+description: Two-tier cloud-native web application (Nginx, Python Flask, Load Generator, HPA)
+type: application
+version: 0.1.0
+appVersion: "1.0"

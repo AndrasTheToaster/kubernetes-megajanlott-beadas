@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: n45rwt
+data:
+  BACKEND_URL: "http://python-backend:5050"
+  REQUEST_INTERVAL: "1"
+  COMPUTE_DURATION: "5"
+  CONCURRENT_REQUESTS: "3"

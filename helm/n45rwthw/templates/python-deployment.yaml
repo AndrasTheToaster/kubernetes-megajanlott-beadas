@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-backend
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: python-backend
+spec:
+  replicas: {{ .Values.python.replicas }}
+  selector:
+    matchLabels:
+      app: python-backend
+  template:
+    metadata:
+      labels:
+        app: python-backend
+    spec:
+      containers:
+        - name: python-backend
+          image: "{{ .Values.python.image.repository }}:{{ .Values.python.image.tag }}"
+          imagePullPolicy: {{ .Values.python.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.python.service.targetPort }}
+          env:
+            - name: APP_MODE
+              value: "server"
+            - name: APP_VERSION
+              value: {{ .Values.python.image.tag | quote }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.python.service.targetPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.python.service.targetPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: {{ .Values.python.resources.requests.cpu | quote }}
+              memory: {{ .Values.python.resources.requests.memory | quote }}
+            limits:
+              cpu: {{ .Values.python.resources.limits.cpu | quote }}
+              memory: {{ .Values.python.resources.limits.memory | quote }}

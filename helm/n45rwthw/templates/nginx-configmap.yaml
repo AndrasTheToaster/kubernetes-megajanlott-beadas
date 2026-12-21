@@ -1,0 +1,75 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: {{ .Release.Namespace }}
+data:
+  nginx.conf: |
+    server {
+        listen 80;
+        server_name _;
+
+        root /usr/share/nginx/html;
+        index index.html;
+
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+
+        location /api/ {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }};
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_read_timeout 60s;
+        }
+
+        location /health {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }}/health;
+            proxy_set_header Host $host;
+        }
+    }
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Kubernetes Two-Tier Web Application</title>
+        <style>
+            body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; background: #f4f6f9; color: #222; }
+            h1 { color: #1a56db; }
+            .buttons { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
+            button { padding: 10px 16px; font-size: 15px; border: none; border-radius: 6px; background: #1a56db; color: white; cursor: pointer; }
+            button:hover { background: #1e429f; }
+            pre { background: #1e293b; color: #e2e8f0; padding: 16px; border-radius: 8px; overflow-x: auto; min-height: 80px; }
+        </style>
+    </head>
+    <body>
+        <h1>{{ .Values.nginx.pageTitle }}</h1>
+        <p>Nginx Frontend &rarr; Python Flask Backend</p>
+
+        <div class="buttons">
+            <button onclick="callApi('/api/message')">Get Message (/api/message)</button>
+            <button onclick="callApi('/api/info')">Get Backend Info (/api/info)</button>
+            <button onclick="callApi('/api/compute?seconds=3')">Run Compute 3s (/api/compute)</button>
+            <button onclick="callApi('/health')">Health Check (/health)</button>
+        </div>
+
+        <h3>Response:</h3>
+        <pre id="output">Click a button to call the Python backend...</pre>
+
+        <script>
+            async function callApi(endpoint) {
+                const out = document.getElementById('output');
+                out.textContent = 'Loading ' + endpoint + ' ...';
+                try {
+                    const res = await fetch(endpoint);
+                    const data = await res.json();
+                    out.textContent = JSON.stringify(data, null, 2);
+                } catch (err) {
+                    out.textContent = 'Error: ' + err.message;
+                }
+            }
+        </script>
+    </body>
+    </html>
