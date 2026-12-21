@@ -1,4 +1,4 @@
-# Többszintű felhőnatív webalkalmazás Kubernetes környezetben
+# Kubernetes feladat megajánlott jegyért -- Beadandó
 
 **Név:** Vashegyi András | **Neptun:** N45RWT  
 **Kubernetes névtér:** `n45rwt`  
